@@ -15,6 +15,7 @@ export const translations = {
     howManyParticipants: "How many participants are joining the draw?",
     totalParticipantsCount: "Total Participants Count",
     quickSelect: "Quick Select",
+    placeHolder:"e.g. 100",
     poolInfo: (count: number) =>
       `A set of ${count.toLocaleString()} numbers (1 — ${count.toLocaleString()}) will be created.`,
     createPool: "Start Draw",
@@ -93,6 +94,7 @@ export const translations = {
     howManyParticipants: "ကံစမ်းမဲတွင် ပါဝင်သူ ဘယ်နှစ်ယောက်ရှိသလဲ?",
     totalParticipantsCount: "စုစုပေါင်း ပါဝင်သူဦးရေ",
     quickSelect: "အမြန်ရွေးချယ်ရန်",
+    placeHolder: "ဥပမာ - ၁၀၀",
     poolInfo: (count: number) =>
       `နံပါတ် ${count.toLocaleString()} ခု (1 မှ ${count.toLocaleString()}) ဖြင့် ဖန်တီးမည်။`,
     createPool: "ရှေ့ဆက်မည်",

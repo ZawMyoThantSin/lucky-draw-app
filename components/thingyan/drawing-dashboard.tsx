@@ -172,7 +172,12 @@ export default function DrawingDashboard({
             );
             playWaterSplash();
             setConfettiTrigger((t) => t + 1);
-            setShowSingleDrawNextButton(true);
+            
+            if (drawnNumbers.length === 1) {
+              finalizeBatch(drawnNumbers);
+            } else {
+              setShowSingleDrawNextButton(true);
+            }
             setPhase("done");
             resolve();
           }, 200);
@@ -238,14 +243,15 @@ export default function DrawingDashboard({
         // Call onDraw exactly once with ALL drawn numbers
         onDraw(prizeTitle, drawnNumbers);
       }
-    }, 200);
+    }, 800);
   };
 
-  const finalizeBatch = () => {
+  const finalizeBatch = (numbersOverride?: number[]) => {
     // Only finalize once per batch
-    if (!batchFinalized && allDrawnNumbers.length > 0) {
+    const numbersToFinalize = numbersOverride ?? allDrawnNumbers;
+    if (!batchFinalized && numbersToFinalize.length > 0) {
       setBatchFinalized(true);
-      onDraw(prizeTitle, allDrawnNumbers);
+      onDraw(prizeTitle, numbersToFinalize);
     }
   };
 
@@ -343,7 +349,8 @@ export default function DrawingDashboard({
         setIsSingleDrawAnimating(false);
 
         // Check if this is the last winner - auto-finalize if so
-        if (nextIndex === allDrawnNumbers.length - 1) {
+        const revealedGlobalIndex = currentPage * pageSize + nextIndex;
+        if (revealedGlobalIndex === allDrawnNumbers.length - 1) {
           finalizeBatch();
         }
 
@@ -457,6 +464,8 @@ export default function DrawingDashboard({
 
   // Pagination info — only relevant for Single Draw mode
   const pageSize = 14;
+  const maxDisplay = 15; 
+  const visibleCards = shuffleDisplay.slice(0, maxDisplay);
 
   return (
     <div className="thingyan-bg w-full h-full flex flex-col overflow-hidden">
@@ -468,19 +477,20 @@ export default function DrawingDashboard({
         <DrawModeSelector 
           onSelect={handleModeSelected}
           quantity={parseInt(quantity, 10)}
+          onClose={() => setPhase("idle")} 
         />
       )}
 
       {/* Top Header Bar - Responsive */}
       <header className="flex flex-col lg:flex-row items-center justify-between px-3 sm:px-4 lg:px-6 py-2 sm:py-3 border-b border-yellow-400/10 shrink-0 gap-2 lg:gap-0 relative">
         {/* Left decorative padauk */}
-        <div className="absolute left-0 top-1/2 transform -translate-y-1/2 pointer-events-none opacity-40 hidden lg:block">
+        {/* <div className="absolute left-0 top-1/2 transform -translate-y-1/2 pointer-events-none opacity-40 hidden lg:block">
           <img 
             src="/padauk-flower.jpg" 
             alt="Padauk decoration" 
             className="w-12 h-12 object-contain"
           />
-        </div>
+        </div> */}
 
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="w-6 h-6 sm:w-8 sm:h-8">
@@ -566,13 +576,13 @@ export default function DrawingDashboard({
         </div>
 
         {/* Right decorative padauk */}
-        <div className="absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none opacity-40 hidden lg:block">
+        {/* <div className="absolute right-0 top-1/2 transform -translate-y-1/2 pointer-events-none opacity-40 hidden lg:block">
           <img 
             src="/padauk-flower.jpg" 
             alt="Padauk decoration" 
             className="w-12 h-12 object-contain transform scale-x-[-1]"
           />
-        </div>
+        </div> */}
       </header>
 
       {/* Pool progress bar */}
@@ -712,12 +722,12 @@ export default function DrawingDashboard({
 
         {/* Shuffling phase */}
         {phase === "shuffling" && (
-          <div className="w-full text-center space-y-4 sm:space-y-8 animate-bounce-in">
-            <div>
+          <div className="w-full h-full flex flex-col items-center animate-bounce-in">
+            <div className="text-center space-y-2 sm:space-y-4 shrink-0">
               <p className="text-sky-400 text-xs sm:text-sm font-semibold uppercase tracking-widest mb-1 sm:mb-2">{t.drawingFor}</p>
               <h2
                 className="font-black text-yellow-400 leading-tight text-balance"
-                style={{ fontSize: language === "my" ? "clamp(1.5rem, 4vw, 3rem)" : "clamp(2rem, 5vw, 4rem)" }}
+                style={{ fontSize: language === "my" ? "clamp(1.5rem, 4vw, 2.5rem)" : "clamp(2rem, 5vw, 3rem)" }}
               >
                 {prizeTitle}
               </h2>
@@ -740,25 +750,20 @@ export default function DrawingDashboard({
               </div>
             ) : (
               // Multiple Draws: Show cards matching the quantity with responsive grid
-              <div 
-                className="flex flex-wrap justify-center gap-2 sm:gap-4"
-                style={{
-                  maxWidth: parseInt(quantity) <= 4 ? '100%' : parseInt(quantity) <= 9 ? '90%' : '100%',
-                  gridTemplateColumns: parseInt(quantity) <= 2 ? `repeat(${parseInt(quantity)}, minmax(0, 1fr))` : 
-                                      parseInt(quantity) <= 4 ? 'repeat(2, minmax(0, 1fr))' : 
-                                      parseInt(quantity) <= 6 ? 'repeat(3, minmax(0, 1fr))' : 
-                                      parseInt(quantity) <= 9 ? 'repeat(3, minmax(0, 1fr))' : 
-                                      'repeat(4, minmax(0, 1fr))',
-                }}
-              >
-                {shuffleDisplay.slice(0, parseInt(quantity)).map((n, i) => (
-                  <div
-                    key={i}
-                    className="animate-number-shuffle"
-                  >
-                    <NumberCard number={n} state="shuffling" size="large" />
-                  </div>
-                ))}
+              <div className="w-full flex-1 overflow-y-auto mt-4">
+                <div 
+                  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 justify-items-center"
+                  
+                >
+                  {visibleCards.map((n, i) => (
+                    <div
+                      key={i}
+                      className="w-full max-w-[110px] sm:max-w-[130px] animate-number-shuffle"
+                    >
+                      <NumberCard number={n} state="shuffling" size="large" />
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -781,114 +786,118 @@ export default function DrawingDashboard({
 
         {/* Revealing / Done phase */}
         {(phase === "revealing" || phase === "done") && (
-          <div className="w-full space-y-4 sm:space-y-6">
+          <div className="w-full max-w-6xl mx-auto space-y-4 sm:space-y-6 px-2 sm:px-4">
             <div className="text-center">
               <p className="text-sky-400 text-xs sm:text-sm font-semibold uppercase tracking-widest mb-1 sm:mb-2">{t.winnersFor}</p>
               <h2
-                className="font-black text-yellow-400 leading-tight text-balance"
-                style={{ fontSize: language === "my" ? "clamp(1.5rem, 4vw, 3rem)" : "clamp(2rem, 5vw, 4rem)" }}
+                className="font-black text-yellow-400 leading-tight text-center break-words"
+                style={{ fontSize: language === "my" ? "clamp(1.5rem, 4vw, 2.5rem)" : "clamp(2rem, 5vw, 3rem)" }}
               >
                 {prizeTitle}
               </h2>
             </div>
-
-            <div 
-              className="flex flex-wrap justify-center gap-3 sm:gap-6"
-              style={{
-                maxWidth: parseInt(quantity) <= 4 ? '100%' : parseInt(quantity) <= 9 ? '90%' : '100%',
-              }}
-            >
-              {drawMode === "single" ? (
-                // Single Draw: Show only current card
-                currentCards.length > 0 && (
-                  <div>
-                    <div key={currentSingleDrawIndex}>
-                      {currentCards[currentSingleDrawIndex]?.revealed ? (
-                        <div className="animate-winner-pop">
+            <div className="w-full ">
+              <div 
+               className={
+                drawMode === "single"
+                  ? "flex justify-center items-center w-full" 
+                  : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-y-3 gap-x-2 justify-items-center"
+              }
+               style={{
+                  maxWidth: parseInt(quantity) <= 4 ? '100%' : parseInt(quantity) <= 9 ? '90%' : '100%',
+                }}
+              >
+                {drawMode === "single" ? (
+                  // Single Draw: Show only current card
+                  currentCards.length > 0 && (
+                    <div className="w-full max-w-[130px]">
+                      <div key={currentSingleDrawIndex}>
+                        {currentCards[currentSingleDrawIndex]?.revealed ? (
+                          <div className="animate-winner-pop">
+                            <NumberCard 
+                              number={currentCards[currentSingleDrawIndex].number} 
+                              state="revealed" 
+                              size="large"
+                              sequenceIndex={0}
+                              isSequential={false}
+                            />
+                          </div>
+                        ) : (
                           <NumberCard 
-                            number={currentCards[currentSingleDrawIndex].number} 
-                            state="revealed" 
+                            number={0} 
+                            state="hidden" 
                             size="large"
                             sequenceIndex={0}
                             isSequential={false}
                           />
-                        </div>
-                      ) : (
-                        <NumberCard 
-                          number={0} 
-                          state="hidden" 
-                          size="large"
-                          sequenceIndex={0}
-                          isSequential={false}
-                        />
-                      )}
-                    </div>
-                    {/* Spinning animation when Next is clicked */}
-                    {isSingleDrawAnimating && (
-                      <div className="flex justify-center mt-6 sm:mt-8">
-                        <div className="flex gap-1">
-                          {[0, 1, 2].map((i) => (
-                            <div
-                              key={i}
-                              className="w-1 sm:w-1.5 bg-yellow-400 rounded-full"
-                              style={{
-                                height: "32px",
-                                animation: `spin-bars 1.2s ease-in-out infinite`,
-                                animationDelay: `${i * 0.15}s`,
-                              }}
-                            />
-                          ))}
-                        </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                )
-              ) : (
-                // Multiple Draws: One-by-one sequential reveal with individual spinning
-                currentCards.map((card) => {
-                  const cardState = card.state || "hidden";
-                  const shuffleNum = cardShuffleStates[card.index]?.[0] || 0;
-                  
-                  return (
-                    <div key={card.index}>
-                      {cardState === "revealed" ? (
-                        // Revealed: Show the actual winning number
-                        <div className="animate-winner-pop">
-                          <NumberCard 
-                            number={card.number} 
-                            state="revealed" 
-                            size="large"
-                            sequenceIndex={card.index}
-                            isSequential={true}
-                          />
+                      {/* Spinning animation when Next is clicked */}
+                      {isSingleDrawAnimating && (
+                        <div className="flex justify-center mt-6 sm:mt-8">
+                          <div className="flex gap-1">
+                            {[0, 1, 2].map((i) => (
+                              <div
+                                key={i}
+                                className="w-1 sm:w-1.5 bg-yellow-400 rounded-full"
+                                style={{
+                                  height: "32px",
+                                  animation: `spin-bars 1.2s ease-in-out infinite`,
+                                  animationDelay: `${i * 0.15}s`,
+                                }}
+                              />
+                            ))}
+                          </div>
                         </div>
-                      ) : cardState === "shuffling" ? (
-                        // Spinning: Show random numbers spinning
-                        <div className="animate-number-shuffle">
-                          <NumberCard 
-                            number={shuffleNum || Math.floor(Math.random() * totalParticipants) + 1} 
-                            state="shuffling" 
-                            size="large"
-                            sequenceIndex={card.index}
-                            isSequential={true}
-                          />
-                        </div>
-                      ) : (
-                        // Pending: Show static question mark
-                        <NumberCard 
-                          number={0} 
-                          state="hidden" 
-                          size="large"
-                          sequenceIndex={card.index}
-                          isSequential={true}
-                        />
                       )}
                     </div>
-                  );
-                })
-              )}
+                  )
+                ) : (
+                  // Multiple Draws: One-by-one sequential reveal with individual spinning
+                  currentCards.map((card) => {
+                    const cardState = card.state || "hidden";
+                    const shuffleNum = cardShuffleStates[card.index]?.[0] || 0;
+                    
+                    return (
+                      <div key={card.index} className="w-full max-w-[110px] sm:max-w-[130px]">
+                        {cardState === "revealed" ? (
+                          // Revealed: Show the actual winning number
+                          <div className="animate-winner-pop">
+                            <NumberCard 
+                              number={card.number} 
+                              state="revealed" 
+                              size="large"
+                              sequenceIndex={card.index}
+                              isSequential={true}
+                            />
+                          </div>
+                        ) : cardState === "shuffling" ? (
+                          // Spinning: Show random numbers spinning
+                          <div className="animate-number-shuffle">
+                            <NumberCard 
+                              number={shuffleNum || Math.floor(Math.random() * totalParticipants) + 1} 
+                              state="shuffling" 
+                              size="large"
+                              sequenceIndex={card.index}
+                              isSequential={true}
+                            />
+                          </div>
+                        ) : (
+                          // Pending: Show static question mark
+                          <NumberCard 
+                            number={0} 
+                            state="hidden" 
+                            size="large"
+                            sequenceIndex={card.index}
+                            isSequential={true}
+                          />
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
-
             {/* Remaining count for single draw mode */}
             {drawMode === "single" && allDrawnNumbers.length > 0 && (
               <div className="text-center mt-4 sm:mt-6 text-sm text-sky-400 font-semibold">

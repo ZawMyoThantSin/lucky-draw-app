@@ -44,7 +44,7 @@ export default function SetupScreen({ onComplete }: SetupScreenProps) {
       {/* Header */}
       <div className="text-center mb-3 sm:mb-6 lg:mb-10 mt-8 sm:mt-0">
         <h2
-          className="shimmer-text font-black leading-tight"
+          className="shimmer-text font-black leading-tight py-3"
           style={{ fontSize: language === "my" ? "clamp(1rem, 3vw, 2.5rem)" : "clamp(1.25rem, 4vw, 3.5rem)" }}
         >
           {t.definePool}
@@ -77,7 +77,7 @@ export default function SetupScreen({ onComplete }: SetupScreenProps) {
               max="9999"
               value={value}
               onChange={(e) => { setValue(e.target.value); setError(""); }}
-              placeholder="e.g. 300"
+              placeholder={t.placeHolder}
               className="w-full px-3 sm:px-4 py-2.5 sm:py-3 lg:py-4 rounded-lg bg-white/5 border border-yellow-400/20 text-foreground
                          placeholder-muted-foreground text-center text-xl sm:text-2xl lg:text-3xl font-black tracking-widest
                          focus:outline-none focus:border-yellow-400/60 focus:ring-2 focus:ring-yellow-400/20
@@ -91,7 +91,7 @@ export default function SetupScreen({ onComplete }: SetupScreenProps) {
 
           {/* Presets */}
           <div>
-            <p className="text-muted-foreground text-[9px] sm:text-[10px] lg:text-xs uppercase tracking-wider mb-1.5 sm:mb-2 text-center">
+            <p className="text-muted-foreground text-[9px] sm:text-[10px] lg:text-xs  tracking-wider mb-1.5 sm:mb-2 text-center">
               {t.quickSelect}
             </p>
             <div className="flex gap-1 sm:gap-1.5 lg:gap-2 flex-wrap justify-center">
@@ -136,7 +136,7 @@ export default function SetupScreen({ onComplete }: SetupScreenProps) {
       <div className="absolute bottom-0 left-0 right-0 pointer-events-none hidden sm:block" style={{ height: "clamp(30px, 5vh, 60px)" }}>
         <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="w-full h-full">
           <path d="M0,40 C360,70 720,10 1080,40 C1260,55 1380,50 1440,45 L1440,80 L0,80 Z"
-            fill="rgba(56,189,248,0.07)" />
+            fill="rgba(56,189,248,0.3)" />
         </svg>
       </div>
     </div>

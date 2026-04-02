@@ -1,14 +1,16 @@
 "use client";
 
+import { useEffect } from "react";
 import { useState } from "react";
 import { useApp } from "@/contexts/app-context";
 
 interface DrawModeSelectorProps {
   onSelect: (mode: "single" | "multiple") => void;
   quantity: number;
+  onClose?: () => void;
 }
 
-export default function DrawModeSelector({ onSelect, quantity }: DrawModeSelectorProps) {
+export default function DrawModeSelector({ onSelect, quantity, onClose }: DrawModeSelectorProps) {
   const { t } = useApp();
   const [selectedMode, setSelectedMode] = useState<"single" | "multiple" | null>(null);
 
@@ -17,8 +19,25 @@ export default function DrawModeSelector({ onSelect, quantity }: DrawModeSelecto
     onSelect(mode);
   };
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+  
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Only close if clicking directly on the backdrop, not the modal content
+    if (e.target === e.currentTarget && onClose) {
+      onClose();
+    }
+  };
+
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" 
+      onClick={handleBackdropClick}
+      >
       <div className="panel-bg rounded-xl sm:rounded-2xl p-6 sm:p-8 max-w-md w-full space-y-6 animate-bounce-in">
         <div className="text-center">
           <h3 className="font-black text-xl sm:text-2xl text-yellow-400 mb-2">
