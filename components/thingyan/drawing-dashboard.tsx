@@ -81,6 +81,20 @@ export default function DrawingDashboard({
     };
   }, [stopShuffleInterval]);
 
+  useEffect(() => {
+    if (drawMode !== "multiple" || (phase !== "revealing" && phase !== "done")) {
+      return;
+    }
+
+    const activeIndex = currentCards.findIndex((card) => card.state === "shuffling");
+    if (activeIndex < 0) return;
+
+    const el = document.getElementById(`draw-card-${activeIndex}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [currentCards, drawMode, phase]);
+
   const pickRandomFromPool = (pool: number[], qty: number): number[] => {
     const result = new Set<number>();
   
@@ -466,6 +480,8 @@ export default function DrawingDashboard({
   const pageSize = 14;
   const maxDisplay = 15; 
   const visibleCards = shuffleDisplay.slice(0, maxDisplay);
+  const isMultiDrawActive =
+    drawMode === "multiple" && (phase === "shuffling" || phase === "revealing" || phase === "done");
 
   return (
     <div className="thingyan-bg w-full h-full flex flex-col overflow-hidden">
@@ -594,7 +610,11 @@ export default function DrawingDashboard({
       </div>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 overflow-auto">
+      <div
+        className={`flex-1 flex flex-col items-center px-3 sm:px-6 py-4 overflow-auto ${
+          isMultiDrawActive ? "justify-start" : "justify-center"
+        }`}
+      >
 
         {/* Draw Form — shown when idle */}
         {phase === "idle" && (
@@ -722,7 +742,7 @@ export default function DrawingDashboard({
 
         {/* Shuffling phase */}
         {phase === "shuffling" && (
-          <div className="w-full h-full flex flex-col items-center animate-bounce-in">
+          <div className="w-full max-w-6xl mx-auto flex flex-col items-center animate-bounce-in">
             <div className="text-center space-y-2 sm:space-y-4 shrink-0">
               <p className="text-sky-400 text-xs sm:text-sm font-semibold uppercase tracking-widest mb-1 sm:mb-2">{t.drawingFor}</p>
               <h2
@@ -733,13 +753,13 @@ export default function DrawingDashboard({
               </h2>
             </div>
 
-            <p className="text-muted-foreground animate-pulse font-semibold text-sm sm:text-lg tracking-widest">
+            <p className="text-muted-foreground animate-pulse font-semibold text-sm sm:text-lg tracking-widest shrink-0">
               {t.selectingWinners}
             </p>
 
             {drawMode === "single" ? (
               // Single Draw: Show only ONE large centered card
-              <div className="flex justify-center">
+              <div className="flex justify-center mt-4">
                 <div className="animate-number-shuffle">
                   <NumberCard 
                     number={shuffleDisplay.length > 0 ? shuffleDisplay[0] : Math.floor(Math.random() * 999) + 1} 
@@ -750,7 +770,7 @@ export default function DrawingDashboard({
               </div>
             ) : (
               // Multiple Draws: Show cards matching the quantity with responsive grid
-              <div className="w-full flex-1 overflow-y-auto mt-4">
+              <div className="w-full overflow-y-auto mt-4 px-2">
                 <div 
                   className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 justify-items-center"
                   
@@ -859,7 +879,11 @@ export default function DrawingDashboard({
                     const shuffleNum = cardShuffleStates[card.index]?.[0] || 0;
                     
                     return (
-                      <div key={card.index} className="w-full max-w-[110px] sm:max-w-[130px]">
+                      <div
+                        id={`draw-card-${card.index}`}
+                        key={card.index}
+                        className="w-full max-w-[110px] sm:max-w-[130px]"
+                      >
                         {cardState === "revealed" ? (
                           // Revealed: Show the actual winning number
                           <div className="animate-winner-pop">

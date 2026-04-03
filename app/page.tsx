@@ -88,7 +88,7 @@ export default function Home() {
           <div className="absolute inset-0 z-10 cursor-pointer" />
 
           {/* Fixed Footer */}
-          <footer className="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-r from-amber-900 to-yellow-900 border-t-2 border-yellow-600 py-3 px-4">
+          {/* <footer className="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-r from-amber-900 to-yellow-900 border-t-2 border-yellow-600 py-3 px-4">
             <div className="max-w-full mx-auto flex flex-wrap items-center justify-between gap-3 text-xs md:text-sm">
               <div className="flex items-center gap-2">
                 <span className="font-bold text-yellow-100">SPONSORED BY:</span>
@@ -112,7 +112,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-          </footer>
+          </footer> */}
         </div>
       )}
 
